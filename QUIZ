@@ -1,0 +1,111 @@
+/* quiz.c      Simple C Quiz Project (5 questions)      Author: <Your Name>      
+   Compile: gcc -o quiz quiz.c      Run: ./quiz   */
+#include <stdio.h>
+#include <string.h>
+
+#define NUM_QUESTIONS 5
+
+/* Structure to hold a question */
+typedef struct {
+    char question[256];
+    char options[4][128];
+    int correct; // 1..4
+} Question;
+
+/* Function to ask a single question and return 1 if correct, 0 otherwise */
+int ask_question(const Question *q, int qnum) {
+    int choice;
+    printf("\nQ%d: %s\n", qnum + 1, q->question);
+    for (int i = 0; i < 4; ++i) {
+        printf("  %d) %s\n", i + 1, q->options[i]);
+    }
+    
+    printf("Your answer (1-4): ");
+    while (1) {
+        if (scanf("%d", &choice) != 1) {
+            // invalid input, clear input buffer
+            int c;
+            while ((c = getchar()) != '\n' && c != EOF) { }
+            printf("Please enter a number between 1 and 4: ");
+            continue;
+        }
+        if (choice < 1 || choice > 4) {
+            printf("Please enter a valid choice (1-4): ");
+            continue;
+        }
+        break;
+    }
+
+    if (choice == q->correct) {
+        printf("Correct!\n");
+        return 1;
+    } else {
+        printf("Wrong. The correct answer was %d) %s\n", q->correct, q->options[q->correct - 1]);
+        return 0;
+    }
+}
+
+int main(void) {
+    char name[100];
+    printf("Simple Quiz Program (5 questions)\n");
+    printf("Enter your name: ");
+    // read a name (single line)
+    if (fgets(name, sizeof(name), stdin) == NULL) {
+        strcpy(name, "Player");
+    } else {
+        // remove newline
+        size_t len = strlen(name);
+        if (len > 0 && name[len - 1] == '\n') name[len - 1] = '\0';
+        if (strlen(name) == 0) strcpy(name, "Player");
+    }
+
+    /* Prepare questions (you can change these to your own questions) */
+    Question quiz[NUM_QUESTIONS] = {
+        {
+            "Which keyword is used to define a function in C?",
+            {"func", "function", "void", "int"},
+            4 // int (common simple answer; accept as example)
+        },
+        {
+            "Which header file is required for printf()?",
+            {"<string.h>", "<stdio.h>", "<stdlib.h>", "<math.h>"},
+            2
+        },
+        {
+            "What is the correct way to declare an integer variable 'x'?",
+            {"int x;", "integer x;", "x : int;", "var x;"},
+            1
+        },
+        {
+            "Which loop will always execute its body at least once?",
+            {"for", "while", "do-while", "none of these"},
+            3
+        },
+        {
+            "What is the result of 5 / 2 in integer division in C?",
+            {"2.5", "2", "3", "Compilation error"},
+            2
+        }
+    };
+
+    printf("\nHello %s! Answer the following %d questions:\n", name, NUM_QUESTIONS);
+
+    int score = 0;
+    for (int i = 0; i < NUM_QUESTIONS; ++i) {
+        score += ask_question(&quiz[i], i);
+    }
+
+    printf("\n---------------------------------\n");
+    printf("%s, your final score: %d out of %d\n", name, score, NUM_QUESTIONS);
+
+    // Provide personalized feedback
+    if (score == NUM_QUESTIONS) {
+        printf("Excellent! You got all questions right.\n");
+    } else if (score >= (NUM_QUESTIONS / 2)) {
+        printf("Good job — keep practicing.\n");
+    } else {
+        printf("Keep studying and try again!\n");
+    }
+
+    return 0;
+}
